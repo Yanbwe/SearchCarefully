@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
@@ -35,6 +36,13 @@ public class AddSearchTimeLootModifier extends LootModifier {
             if (!lootModifierEnabled) {
                 return generatedLoot;
             }
+        }
+
+        // Block loot tables (for example minecraft:blocks/chest) produce the block item itself,
+        // not the contents of a container. Marking those drops as searchable gives every block
+        // a different random NBT value and prevents normal item stacking.
+        if (context.hasParam(LootContextParams.BLOCK_STATE)) {
+            return generatedLoot;
         }
 
         String lootTablePath = context.getQueriedLootTableId().toString();
